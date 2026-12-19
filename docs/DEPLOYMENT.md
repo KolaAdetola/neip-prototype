@@ -46,4 +46,4 @@ Use the admin page: upload, review the validation report and the "will supersede
 | `/api/health` fails | `DATABASE_URL` missing or not the pooled string; `setup.sql` not yet run |
 | "extension postgis is not available" during setup | Use Neon (or another host with PostGIS), not a plain Postgres |
 | Admin login loops | `SESSION_SECRET` missing or shorter than 32 characters; or the site is being opened over `http` (the cookie is `Secure` in production) |
-| Grey map with no tiles | Network blocking the CARTO tile host; markers still work |
+| Grey map with no tiles | Network blocking tile.openstreetmap.org; markers still work |

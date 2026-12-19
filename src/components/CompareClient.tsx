@@ -97,7 +97,7 @@ export default function CompareClient({ states, indicators, initial, year }: { s
         </div>
       ) : (
         <>
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             {GROUPS.map((g) => {
               const inds = g.codes.map(byCode).filter((i): i is IndicatorDef => !!i);
               if (!inds.length) return null;
@@ -147,11 +147,13 @@ export default function CompareClient({ states, indicators, initial, year }: { s
 
           <section className="rounded-xl border border-line bg-card p-4" aria-labelledby="cmp-tbl">
             <h2 id="cmp-tbl" className="mb-3 text-lg font-semibold">Exact values · {year}</h2>
+            <p className="mb-2 text-xs text-ink-3 sm:hidden">Swipe the table sideways to see every column.</p>
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[520px] border-collapse text-sm">
+              {/* Width follows the number of columns; the indicator column stays pinned while scrolling. */}
+              <table className="w-full border-collapse text-sm" style={{ minWidth: 140 + 84 * (picked.length + 1) }}>
                 <thead>
                   <tr className="border-b border-line-strong text-left text-xs uppercase tracking-wide text-ink-2">
-                    <th scope="col" className="py-2 pr-3 font-semibold">Indicator</th>
+                    <th scope="col" className="sticky left-0 z-10 bg-card py-2 pr-3 font-semibold">Indicator</th>
                     {picked.map((s) => (
                       <th key={s.code} scope="col" className="px-3 py-2 text-right font-semibold">
                         <Link href={`/states/${s.code}`} className="inline-flex items-center gap-1.5 hover:underline">
@@ -169,7 +171,7 @@ export default function CompareClient({ states, indicators, initial, year }: { s
                     const best = Math.max(...vals.filter((v): v is number => typeof v === "number"));
                     return (
                       <tr key={i.code}>
-                        <th scope="row" className="py-2 pr-3 text-left font-medium">{i.label} <span className="font-normal text-ink-3">({i.unit})</span></th>
+                        <th scope="row" className="sticky left-0 z-10 w-36 bg-card py-2 pr-3 text-left font-medium sm:w-auto">{i.label} <span className="font-normal text-ink-3">({i.unit})</span></th>
                         {picked.map((s) => {
                           const v = s.values[i.code];
                           const top = typeof v === "number" && v === best;

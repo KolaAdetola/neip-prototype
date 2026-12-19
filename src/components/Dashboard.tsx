@@ -94,7 +94,7 @@ export default function Dashboard({ states, indicators, projects, year }: Props)
       </div>
 
       {/* Map + ranking */}
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
         <section aria-labelledby="map-h" className="space-y-3">
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div>

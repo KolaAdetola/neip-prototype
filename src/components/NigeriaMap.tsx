@@ -55,6 +55,26 @@ function FitNigeria() {
   return null;
 }
 
+/**
+ * Touch screens: at the whole-country view one-finger drags scroll the page, not the map. Once the user
+ * pinch-zooms in, panning is needed to look around, so one-finger dragging is enabled until they zoom back out.
+ */
+function TouchPanWhenZoomed() {
+  const map = useMap();
+  useEffect(() => {
+    const sync = () => {
+      const zoomedIn = map.getZoom() > map.getBoundsZoom(NIGERIA_BOUNDS) + 0.1;
+      if (zoomedIn) map.dragging.enable();
+      else map.dragging.disable();
+    };
+    map.on("zoomend", sync);
+    return () => {
+      map.off("zoomend", sync);
+    };
+  }, [map]);
+  return null;
+}
+
 function ClickToPick({ onPick }: { onPick: (lat: number, lng: number) => void }) {
   useMapEvents({
     click(e) {
@@ -107,7 +127,8 @@ export default function NigeriaMap({
       attributionControl
     >
       <FitNigeria />
-      <TileLayer url={TILE_URL} attribution={TILE_ATTRIBUTION} subdomains="abcd" maxZoom={19} />
+      {isTouch && <TouchPanWhenZoomed />}
+      <TileLayer url={TILE_URL} attribution={TILE_ATTRIBUTION} maxZoom={19} className="neip-basemap" />
       {onPick && <ClickToPick onPick={onPick} />}
 
       {ordered.map((s) => {

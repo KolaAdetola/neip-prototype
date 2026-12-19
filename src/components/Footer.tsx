@@ -42,7 +42,7 @@ export default async function Footer() {
         </div>
       </div>
       <div className="border-t border-line px-4 py-3 text-center text-xs text-ink-3">
-        Map tiles © OpenStreetMap contributors © CARTO · Map markers show approximate reference points, not boundaries
+        Map tiles © OpenStreetMap contributors · Map markers show approximate reference points, not boundaries
       </div>
     </footer>
   );

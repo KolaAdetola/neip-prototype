@@ -25,7 +25,7 @@
 - Single shared admin password; no per-user accounts or roles.
 - Login throttling is in-memory, so it resets per serverless instance. A production system would use a shared store.
 - Light theme only; no dark mode.
-- Map tiles come from the public CARTO/OpenStreetMap service; heavy production traffic needs a tile plan.
+- Map tiles come from the public OpenStreetMap tile server (key-free, low-traffic use only under its usage policy); production traffic needs a tile plan. CARTO basemaps were dropped because they now require an API key.
 - English only.
 - The map was verified with tiles blocked in the build sandbox; tiles must be confirmed after deployment (see the checklist).
 

@@ -67,7 +67,7 @@ export default async function StatePage({ params, searchParams }: { params: Prom
         </div>
       </div>
 
-      <section aria-label="Indicators" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <section aria-label="Indicators" className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {cards.map((i) => {
           const v = state.values[i.code];
           const s = summarize(rows, i.code);
@@ -95,7 +95,7 @@ export default async function StatePage({ params, searchParams }: { params: Prom
       </section>
       <p className="mt-2 text-xs text-ink-3">Rank 1 = highest value. The tick on each bar marks the mean of all states. Data status: {state.dataStatus ?? "—"}.</p>
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_1.4fr]">
+      <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
         <section aria-labelledby="near-h" className="rounded-xl border border-line bg-card p-4">
           <h2 id="near-h" className="text-xl font-semibold">Nearest states</h2>
           <p className="mb-3 text-sm text-ink-3">Distance between reference points, calculated by PostGIS on the WGS84 ellipsoid.</p>

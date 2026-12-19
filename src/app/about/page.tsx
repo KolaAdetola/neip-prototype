@@ -85,7 +85,7 @@ export default async function AboutPage() {
       </ul>
 
       <h2 className={h2}>Credits</h2>
-      <p className="mt-2 text-ink-2">Map tiles © OpenStreetMap contributors and © CARTO. Built with Next.js, React, Leaflet, Recharts, PostgreSQL and PostGIS.</p>
+      <p className="mt-2 text-ink-2">Map tiles © OpenStreetMap contributors. Built with Next.js, React, Leaflet, Recharts, PostgreSQL and PostGIS.</p>
     </article>
   );
 }

@@ -61,7 +61,7 @@ export default function ProjectsClient({ projects, states }: { projects: Project
       (pos) => runLocate(Number(pos.coords.latitude.toFixed(4)), Number(pos.coords.longitude.toFixed(4))),
       () => {
         setLocBusy(false);
-        setLocErr("Location permission was not granted. You can click the map instead.");
+        setLocErr("Location permission was not granted. You can tap or click the map instead.");
       },
       { timeout: 8000 },
     );
@@ -114,10 +114,10 @@ export default function ProjectsClient({ projects, states }: { projects: Project
         ))}
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <section aria-labelledby="pm-h" className="space-y-2">
           <h2 id="pm-h" className="text-xl font-semibold">Project map</h2>
-          <p className="text-sm text-ink-3">Click empty map space to drop a pin and see what is nearby. Grey dots are state reference points.</p>
+          <p className="text-sm text-ink-3">Tap or click empty map space to drop a pin and see what is nearby. Grey dots are state reference points.</p>
           <div className="h-[420px] overflow-hidden rounded-xl border border-line sm:h-[540px]">
             <MapLoader
               states={states}
@@ -156,7 +156,7 @@ export default function ProjectsClient({ projects, states }: { projects: Project
           </div>
           {locBusy && <p className="mt-4 text-sm text-ink-3">Searching…</p>}
           {locErr && <p role="alert" className="mt-4 rounded-md bg-bad-wash px-3 py-2 text-sm text-bad">{locErr}</p>}
-          {!pin && !locBusy && !locErr && <p className="mt-4 text-sm text-ink-2">No pin yet. Click the map or use your location.</p>}
+          {!pin && !locBusy && !locErr && <p className="mt-4 text-sm text-ink-2">No pin yet. Tap or click the map, or use your location.</p>}
           {loc && pin && !locBusy && (
             <div className="mt-4 space-y-4 text-sm">
               <p className="num text-ink-3">Pin at {loc.point.lat}°N, {loc.point.lng}°E</p>

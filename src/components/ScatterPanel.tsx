@@ -40,7 +40,7 @@ export default function ScatterPanel({ states, indicators, selected, onSelect }:
         cy={p.cy}
         r={isSel ? 7 : 5}
         fill={isSel ? "#16231b" : "#1f7a52"}
-        fillOpacity={selected && !isSel ? 0.55 : 0.95}
+        fillOpacity={isSel ? 1 : selected ? 0.4 : 0.6}
         stroke="#ffffff"
         strokeWidth={2}
         style={{ cursor: "pointer" }}
@@ -68,12 +68,13 @@ export default function ScatterPanel({ states, indicators, selected, onSelect }:
         <Select label="Horizontal" value={xCode} onChange={setX} />
         <Select label="Vertical" value={yCode} onChange={setY} />
       </div>
+      <p aria-hidden className="mt-3 text-xs font-medium text-ink-2">↑ {yi.label} ({yi.unit})</p>
       <div role="img" aria-label={`Scatter plot of ${yi.label} against ${xi.label} for ${data.length} states`} className="h-[340px] w-full">
         <ResponsiveContainer width="100%" height="100%">
           <ScatterChart margin={{ top: 8, right: 16, bottom: 28, left: 8 }}>
             <CartesianGrid stroke="#e2dfd2" strokeWidth={1} />
             <XAxis type="number" dataKey="x" name={xi.label} domain={dom(xi)} tick={{ fontSize: 11, fill: "#5c6b61" }} axisLine={{ stroke: "#c9c5b3" }} tickLine={false} label={{ value: `${xi.label} (${xi.unit})`, position: "insideBottom", offset: -16, fontSize: 12, fill: "#445349" }} />
-            <YAxis type="number" dataKey="y" name={yi.label} domain={dom(yi)} tick={{ fontSize: 11, fill: "#5c6b61" }} axisLine={false} tickLine={false} width={44} label={{ value: yi.unit, angle: -90, position: "insideLeft", fontSize: 12, fill: "#445349" }} />
+            <YAxis type="number" dataKey="y" name={yi.label} domain={dom(yi)} tick={{ fontSize: 11, fill: "#5c6b61" }} axisLine={false} tickLine={false} width={44} />
             <Tooltip
               cursor={{ strokeDasharray: "4 4", stroke: "#8a9890" }}
               content={({ active, payload }) => {
@@ -94,7 +95,7 @@ export default function ScatterPanel({ states, indicators, selected, onSelect }:
         </ResponsiveContainer>
       </div>
       <p className="mt-1 text-xs text-ink-3">
-        Each dot is one state. These values are synthetic, so any pattern here is illustrative, not a finding.
+        Each dot is one state; darker dots are states with identical values. These values are synthetic, so any pattern here is illustrative, not a finding.
       </p>
     </div>
   );

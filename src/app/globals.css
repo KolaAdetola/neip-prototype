@@ -1,0 +1,90 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Fraunces Variable", Georgia, "Times New Roman", serif;
+  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --color-paper: #fbfaf6;
+  --color-card: #ffffff;
+  --color-wash: #f3f1e9;
+  --color-line: #e2dfd2;
+  --color-line-strong: #c9c5b3;
+  --color-ink: #16231b;
+  --color-ink-2: #445349;
+  --color-ink-3: #5c6b61;
+
+  --color-forest-50: #eef6f0;
+  --color-forest-100: #dbeee1;
+  --color-forest-200: #b9dcc5;
+  --color-forest-500: #2d8659;
+  --color-forest-600: #1f7a52;
+  --color-forest-700: #176848;
+  --color-forest-800: #0f4f38;
+  --color-forest-900: #0a3a29;
+
+  --color-amber-wash: #fff3d1;
+  --color-amber-line: #e8c76a;
+  --color-amber-ink: #5a4200;
+  --color-bad: #b4332f;
+  --color-bad-wash: #fdeceb;
+  --color-good-ink: #0d6a22;
+}
+
+:root {
+  /* Sequential green ramp (validated: monotone lightness, light end >= 2:1 on paper) */
+  --seq-1: #74ba8c;
+  --seq-2: #4fa271;
+  --seq-3: #2d8659;
+  --seq-4: #176848;
+  --seq-5: #0a4a33;
+  /* Categorical slots used for project status (validated adjacent pairs; shapes add a second channel) */
+  --cat-1: #257de0;
+  --cat-2: #f47230;
+  --cat-3: #00b894;
+  --cat-4: #f2a600;
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-variation-settings: "opsz" 48;
+  letter-spacing: -0.01em;
+}
+:focus-visible {
+  outline: 2px solid var(--color-forest-700);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.num { font-variant-numeric: tabular-nums; }
+
+/* Leaflet polish */
+.leaflet-container { font-family: var(--font-sans); background: #e9eeea; }
+.leaflet-tooltip.neip-tip {
+  background: var(--color-card);
+  color: var(--color-ink);
+  border: 1px solid var(--color-line-strong);
+  border-radius: 8px;
+  box-shadow: 0 4px 14px rgb(22 35 27 / 0.14);
+  padding: 6px 9px;
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+.leaflet-tooltip.neip-tip::before { display: none; }
+.leaflet-control-attribution { font-size: 10px; }
+.neip-pin { filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.45)); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

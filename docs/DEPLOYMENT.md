@@ -20,7 +20,7 @@ Push this folder to a new GitHub repository (the supplied `.gitignore` excludes 
 | Name | Value |
 |---|---|
 | `DATABASE_URL` | the pooled Neon string from step 1 |
-| `ADMIN_PASSWORD` | a long unique password (a passphrase of 4+ random words works) |
+| `ADMIN_PASSWORD` | the **setup password**: a long unique passphrase. It is used once, to create the first admin account, and refused after that |
 | `SESSION_SECRET` | 64 random hex characters: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` |
 
 3. Deploy.
@@ -31,9 +31,17 @@ Push this folder to a new GitHub repository (the supplied `.gitignore` excludes 
 - [ ] Home page shows the map **with tiles** and markers, the ranking chart, and the demo-data banner
 - [ ] `/states/NG-24` shows Lagos with nearby states and distances in km
 - [ ] `/projects`: click the map; a radius search returns results
-- [ ] `/admin`: wrong password is rejected; the right one signs in
+- [ ] `/admin` (first visit): the "Create the first admin account" form appears; a wrong setup password is rejected; the right one creates your account and signs you in
+- [ ] `/admin/users`: add an editor; in a private window the editor signs in, sees no **Users** tab, and can upload; disabling the editor signs them out at once
+- [ ] Sign out; a wrong email/password is rejected; yours signs in
 - [ ] Upload `public/templates/neip-sample-dataset.xlsx` (the link on the admin page). It is rejected as a duplicate (409), which proves the guard works
 - [ ] Open the site on a phone
+
+## Upgrading an existing deployment to per-user accounts
+
+1. Apply the new migration to the database: `npm run db:migrate` with `DATABASE_URL` pointing at it (adds the `admin_users` table; nothing else changes).
+2. Deploy the code. Until the first account exists, `/admin` shows the setup form; the old shared-password sign-in no longer works.
+3. Create your account with the setup password (`ADMIN_PASSWORD`), then add colleagues under **Users**.
 
 ## Updating data later
 

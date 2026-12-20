@@ -1,6 +1,6 @@
 # NEIP — Nigeria Energy Intelligence Platform (prototype)
 
-A seven-day working prototype of a national energy-access dashboard: an interactive map of the 36 states and the FCT, ranked and comparative charts, a PostGIS-backed database of energy indicators, and an admin area for uploading new datasets with validation and provenance.
+A seven-day working prototype of a national energy-access dashboard: an interactive map of the 36 states and the FCT, ranked and comparative charts, a PostGIS-backed database of energy indicators, and an admin area for uploading new datasets with validation and provenance, with per-user accounts and roles.
 
 > **All data in this repository is synthetic.** It comes from the sponsor's developer test dataset and every page says so. Do not use any value for policy decisions, public claims, grant applications, journalism or research.
 
@@ -9,7 +9,7 @@ A seven-day working prototype of a national energy-access dashboard: an interact
 | Frontend | Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Recharts · Leaflet (react-leaflet) |
 | Backend | Next.js route handlers (Node.js) — one language, one deployable |
 | Database | PostgreSQL 16 + PostGIS 3.4 (Neon in production) |
-| Tests | Vitest — 47 tests, including PostGIS integration tests |
+| Tests | Vitest — 69 tests, including PostGIS and admin-account integration tests |
 | Hosting | Vercel + Neon |
 
 ## What it does
@@ -20,7 +20,7 @@ A seven-day working prototype of a national energy-access dashboard: an interact
 | Map of states with energy-access indicators | `/` — Leaflet map, colour-classed markers at state reference points, optional demo-project overlay |
 | Charts comparing states | `/` ranking chart and scatter panel; `/compare` grouped bars for up to 5 states; `/states/NG-24` profile |
 | Database storing indicators | PostgreSQL + PostGIS, long-format schema ([docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)) |
-| Admin interface for uploading datasets | `/admin` — upload, validate, review, publish, revoke/restore |
+| Admin interface for uploading datasets | `/admin` — upload, validate, review, publish, revoke/restore; per-user accounts (admin / editor) at `/admin/users` |
 | Responsive public UI | Mobile-first layout, tested at 390 px and 1440 px |
 | Documentation and deployment | This file, [docs/](docs/), and [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) |
 
@@ -37,7 +37,7 @@ npm run db:setup                  # applies the schema and loads the sponsor wor
 npm run dev                       # http://localhost:3000
 ```
 
-Admin area: `http://localhost:3000/admin`, password = `ADMIN_PASSWORD` from `.env.local`.
+Admin area: `http://localhost:3000/admin`. The first visit shows a one-time form to create the first admin account, authorised by `ADMIN_PASSWORD` from `.env.local` (the setup password). After that everyone signs in with their own email and password, and admins add accounts under **Users**.
 
 Prefer Docker? `docker compose up -d` starts a PostGIS database on port 5432 matching the default `.env.example` URL. It is optional.
 

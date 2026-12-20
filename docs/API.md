@@ -18,16 +18,23 @@ Base URL: your deployment origin. Machine-readable spec: **`GET /api/openapi.jso
 
 Errors are JSON: `{ "error": "message" }` with 400 (bad input), 401, 404, 409, 429 (login throttling) or 500.
 
-## Admin (signed cookie required; otherwise 401)
+## Admin (signed session cookie for an active account required; otherwise 401)
 
 | Endpoint | Description |
 |---|---|
-| `POST /api/admin/login` | `{ "password": "…" }` sets the session cookie |
+| `POST /api/admin/setup` | `{ "setupPassword", "email", "name", "password" }` creates the first admin and signs in. Only while no account exists (409 afterwards); `setupPassword` is the `ADMIN_PASSWORD` env var |
+| `POST /api/admin/login` | `{ "email": "…", "password": "…" }` sets the session cookie. 401 on a wrong email/password or a disabled account; 429 after repeated failures |
 | `POST /api/admin/logout` | Clears it |
 | `POST /api/admin/uploads` | Multipart `file` (.xlsx/.csv). Returns validation result and, if valid, an `uploadId` |
 | `POST /api/admin/uploads/{id}/commit` | JSON metadata (name, source, methodology, geographic level, confidence, collected date). Publishes the staged upload. 409 on a duplicate file |
 | `GET /api/admin/datasets` | Upload history |
 | `PATCH /api/admin/datasets/{id}` | `{ "action": "revoke" \| "restore" }` |
+| `POST /api/admin/account/password` | `{ "current", "next" }` changes your own password; your other sessions end |
+| `GET /api/admin/users` | **Admin role.** All accounts (never password hashes) |
+| `POST /api/admin/users` | **Admin role.** `{ "email", "name", "role": "admin" \| "editor", "password" }`; 409 on a duplicate email |
+| `PATCH /api/admin/users/{id}` | **Admin role.** Any of `{ "name", "role", "disabled", "password" }` for another account. Role, disable and password changes end that account's sessions. 400 for your own account; 409 if it would leave no active admin |
+
+Dataset endpoints need the **editor** role or higher; account endpoints need **admin** (403 otherwise). Passwords: 12–200 characters.
 
 State-changing admin requests must come from the same origin.
 

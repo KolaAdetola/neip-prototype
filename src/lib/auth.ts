@@ -1,14 +1,19 @@
 /**
- * Minimal admin authentication for the prototype.
- *  - One shared admin password (ADMIN_PASSWORD env var), compared in constant time.
- *  - A signed, httpOnly, SameSite=Strict session cookie (JWT, HS256, 8 hours).
- *  - Best-effort in-memory login throttling (per server instance).
- *  - Same-origin check on state-changing requests.
- * For production use a real identity provider; see docs/ARCHITECTURE.md.
+ * Admin authentication.
+ *  - Per-user accounts (admin_users, see users.ts) with scrypt password hashes.
+ *  - A signed, httpOnly, SameSite=Strict session cookie (JWT, HS256, 8 hours) carrying only the
+ *    account id and its session version. Every request re-reads the account, so disabling it,
+ *    changing its role or resetting its password ends its sessions immediately.
+ *  - ADMIN_PASSWORD is now only the setup password: it authorises creating the first admin while
+ *    no account exists, and is ignored afterwards.
+ *  - Best-effort in-memory login throttling (per server instance) and a same-origin check on
+ *    state-changing requests.
  */
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
+import { cache } from "react";
 import { createHash, timingSafeEqual } from "node:crypto";
+import { getSessionUser, type SessionUser } from "./users";
 
 export const SESSION_COOKIE = "neip_admin";
 const SESSION_HOURS = 8;
@@ -25,27 +30,35 @@ function secretKey(): Uint8Array {
   return new TextEncoder().encode(s);
 }
 
-function adminPassword(): string | null {
+/** Sessions can be signed (always true outside production). */
+export function sessionConfigured(): boolean {
+  const s = process.env.SESSION_SECRET;
+  return process.env.NODE_ENV !== "production" || (!!s && s.length >= 32);
+}
+
+function setupPassword(): string | null {
   const p = process.env.ADMIN_PASSWORD;
   if (p && p.length > 0) return p;
   return process.env.NODE_ENV === "production" ? null : "neip-demo-admin";
 }
 
-export function adminConfigured(): boolean {
-  return adminPassword() !== null;
+/** A setup password exists, so the first admin account can be created. */
+export function setupConfigured(): boolean {
+  return setupPassword() !== null;
 }
 
-export function checkPassword(input: string): boolean {
-  const expected = adminPassword();
+export function checkSetupPassword(input: string): boolean {
+  const expected = setupPassword();
   if (!expected) return false;
   const a = createHash("sha256").update(input).digest();
   const b = createHash("sha256").update(expected).digest();
   return timingSafeEqual(a, b);
 }
 
-export async function startSession(): Promise<void> {
-  const token = await new SignJWT({ role: "admin" })
+export async function startSession(user: Pick<SessionUser, "id" | "sessionVersion">): Promise<void> {
+  const token = await new SignJWT({ sv: user.sessionVersion })
     .setProtectedHeader({ alg: "HS256" })
+    .setSubject(String(user.id))
     .setIssuedAt()
     .setExpirationTime(`${SESSION_HOURS}h`)
     .sign(secretKey());
@@ -64,17 +77,21 @@ export async function endSession(): Promise<void> {
   jar.delete(SESSION_COOKIE);
 }
 
-export async function isAdmin(): Promise<boolean> {
+/** The signed-in, still-active account for this request, or null. Cached per request. */
+export const currentUser = cache(async (): Promise<SessionUser | null> => {
   try {
     const jar = await cookies();
     const token = jar.get(SESSION_COOKIE)?.value;
-    if (!token) return false;
+    if (!token) return null;
     const { payload } = await jwtVerify(token, secretKey(), { algorithms: ["HS256"] });
-    return payload.role === "admin";
+    const id = Number(payload.sub);
+    const sv = Number(payload.sv);
+    if (!Number.isInteger(id) || !Number.isInteger(sv)) return null; // e.g. a cookie from the old shared-password scheme
+    return await getSessionUser(id, sv);
   } catch {
-    return false;
+    return null;
   }
-}
+});
 
 /** Reject cross-site POSTs. Browsers always send Origin on cross-origin POSTs. */
 export function sameOrigin(req: Request): boolean {
@@ -88,25 +105,28 @@ export function sameOrigin(req: Request): boolean {
   }
 }
 
-// --- login throttling (best effort; resets on cold start) ---
+// --- login throttling (best effort; resets on cold start). Keys: "ip:<addr>" and "email:<address>". ---
 const attempts = new Map<string, { count: number; first: number }>();
 const WINDOW_MS = 10 * 60 * 1000;
 const MAX_ATTEMPTS = 6;
 
-export function throttled(ip: string): boolean {
+export function throttled(...keys: string[]): boolean {
   const now = Date.now();
-  const a = attempts.get(ip);
-  if (!a || now - a.first > WINDOW_MS) return false;
-  return a.count >= MAX_ATTEMPTS;
+  return keys.some((k) => {
+    const a = attempts.get(k);
+    return !!a && now - a.first <= WINDOW_MS && a.count >= MAX_ATTEMPTS;
+  });
 }
-export function recordFailure(ip: string): void {
+export function recordFailure(...keys: string[]): void {
   const now = Date.now();
-  const a = attempts.get(ip);
-  if (!a || now - a.first > WINDOW_MS) attempts.set(ip, { count: 1, first: now });
-  else a.count++;
+  for (const k of keys) {
+    const a = attempts.get(k);
+    if (!a || now - a.first > WINDOW_MS) attempts.set(k, { count: 1, first: now });
+    else a.count++;
+  }
 }
-export function clearFailures(ip: string): void {
-  attempts.delete(ip);
+export function clearFailures(...keys: string[]): void {
+  for (const k of keys) attempts.delete(k);
 }
 export function clientIp(req: Request): string {
   return (req.headers.get("x-forwarded-for") ?? "unknown").split(",")[0].trim();

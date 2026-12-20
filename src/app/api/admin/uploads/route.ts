@@ -1,13 +1,13 @@
 import { countSuperseded, findActiveDuplicate, stageUpload } from "@/lib/importer";
 import { MAX_UPLOAD_BYTES, parseUpload, type UploadHint } from "@/lib/parse";
-import { fail, handleError, ok, requireAdmin } from "@/lib/api";
+import { fail, handleError, ok, requireRole } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
 
 /** POST multipart: file (.xlsx/.csv), hint (auto|states|projects). Validates and stages; writes nothing visible. */
 export async function POST(req: Request) {
-  const denied = await requireAdmin(req);
+  const { denied } = await requireRole(req, "editor");
   if (denied) return denied;
   try {
     const form = await req.formData();

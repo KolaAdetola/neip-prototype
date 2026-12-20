@@ -8,14 +8,17 @@
  *   DATABASE_URL=postgresql://... npm run db:sql
  */
 import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 const url = process.env.DATABASE_URL;
 if (!url) throw new Error("DATABASE_URL is required (a local database populated by db:setup).");
 
 const root = process.cwd();
-const schema = readFileSync(path.join(root, "db", "migrations", "001_init.sql"), "utf8");
+const migrationsDir = path.join(root, "db", "migrations");
+const migrations = readdirSync(migrationsDir).filter((f) => f.endsWith(".sql")).sort();
+const schema = migrations.map((f) => readFileSync(path.join(migrationsDir, f), "utf8")).join("\n");
+const migrationRows = migrations.map((f) => `('${f}')`).join(", ");
 
 const dump = execFileSync(
   "pg_dump",
@@ -40,7 +43,7 @@ BEGIN;
 ${schema}
 
 CREATE TABLE IF NOT EXISTS schema_migrations (name text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now());
-INSERT INTO schema_migrations (name) VALUES ('001_init.sql') ON CONFLICT DO NOTHING;
+INSERT INTO schema_migrations (name) VALUES ${migrationRows} ON CONFLICT DO NOTHING;
 
 -- Data (indicator catalogue, 37 state reference points, dataset provenance, observations, demo projects)
 ${dump}

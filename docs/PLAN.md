@@ -22,7 +22,7 @@
 
 ## Known limitations
 
-- Single shared admin password; no per-user accounts or roles.
+- Accounts are email + password with two roles (admin, editor); no SSO, multi-factor sign-in or self-service password reset by email (an admin resets passwords).
 - Login throttling is in-memory, so it resets per serverless instance. A production system would use a shared store.
 - Light theme only; no dark mode.
 - Map tiles come from the public OpenStreetMap tile server (key-free, low-traffic use only under its usage policy); production traffic needs a tile plan. CARTO basemaps were dropped because they now require an API key.
@@ -33,6 +33,6 @@
 
 1. State boundary polygons and a choropleth layer.
 2. Time series: trends per state when multi-year data is supplied.
-3. Per-user accounts with roles (viewer, editor, admin) and SSO.
+3. SSO and multi-factor sign-in for the per-user accounts (done: accounts with admin/editor roles, see ARCHITECTURE.md).
 4. Scheduled imports from official sources (DHS, World Bank, NBS) with source-specific adapters.
 5. Local government area (LGA) level data.

@@ -4,7 +4,7 @@
  *   createdb neip_test && TEST_DATABASE_URL=postgresql://user:pass@localhost:5432/neip_test npm test
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 const url = process.env.TEST_DATABASE_URL;
@@ -29,7 +29,10 @@ d("importer + PostGIS (integration)", { timeout: 180_000 }, () => {
     val = await import("@/lib/validation");
     const pool = db.getPool();
     await pool.query("DROP SCHEMA public CASCADE; CREATE SCHEMA public;");
-    await pool.query(readFileSync(path.join(process.cwd(), "db/migrations/001_init.sql"), "utf8"));
+    const dir = path.join(process.cwd(), "db", "migrations");
+    for (const f of readdirSync(dir).filter((x) => x.endsWith(".sql")).sort()) {
+      await pool.query(readFileSync(path.join(dir, f), "utf8"));
+    }
     const c = await pool.connect();
     await imp.upsertIndicators(c);
     c.release();

@@ -1,34 +1,49 @@
 import type { Metadata } from "next";
 import DatasetHistory from "@/components/DatasetHistory";
 import LoginForm from "@/components/LoginForm";
-import SignOutButton from "@/components/SignOutButton";
+import SetupForm from "@/components/SetupForm";
 import UploadWizard from "@/components/UploadWizard";
-import { adminConfigured, isAdmin } from "@/lib/auth";
+import { currentUser, sessionConfigured, setupConfigured } from "@/lib/auth";
 import { listDatasets } from "@/lib/queries";
+import { countUsers } from "@/lib/users";
+
+function Notice({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="mx-auto mt-10 max-w-md rounded-xl border border-line bg-card p-6">
+      <h1 className="text-2xl font-semibold">{title}</h1>
+      <p className="mt-2 text-sm text-ink-2">{children}</p>
+    </div>
+  );
+}
 
 export const metadata: Metadata = { title: "Admin", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
 export default async function AdminPage() {
-  if (!adminConfigured()) {
-    return (
-      <div className="mx-auto mt-10 max-w-md rounded-xl border border-line bg-card p-6">
-        <h1 className="text-2xl font-semibold">Admin is not set up</h1>
-        <p className="mt-2 text-sm text-ink-2">Set the <code>ADMIN_PASSWORD</code> and <code>SESSION_SECRET</code> environment variables on the server to enable sign-in.</p>
-      </div>
-    );
+  if (!sessionConfigured()) {
+    return <Notice title="Admin is not set up">Set the <code>SESSION_SECRET</code> environment variable (32+ characters) on the server to enable sign-in.</Notice>;
   }
-  if (!(await isAdmin())) return <LoginForm />;
+  const user = await currentUser();
+  if (!user) {
+    let accounts: number;
+    try {
+      accounts = await countUsers();
+    } catch {
+      return <Notice title="Database update needed">The accounts table is missing. Run <code>npm run db:migrate</code> against this database.</Notice>;
+    }
+    if (accounts > 0) return <LoginForm />;
+    if (!setupConfigured()) {
+      return <Notice title="Admin is not set up">No accounts exist yet. Set the <code>ADMIN_PASSWORD</code> environment variable; it is used once, to create the first admin account.</Notice>;
+    }
+    return <SetupForm />;
+  }
 
   const datasets = await listDatasets();
   return (
     <div className="space-y-10">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-forest-700">Administration</p>
-          <h1 className="mt-1 text-3xl font-semibold sm:text-4xl">Datasets</h1>
-        </div>
-        <SignOutButton />
+      <div>
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-forest-700">Administration</p>
+        <h1 className="mt-1 text-3xl font-semibold sm:text-4xl">Datasets</h1>
       </div>
 
       <section aria-labelledby="up-h" className="grid gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">

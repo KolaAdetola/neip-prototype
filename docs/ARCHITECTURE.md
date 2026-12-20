@@ -22,7 +22,8 @@ Indicators are stored **long-format** (one row per state × indicator × year) s
 | `observations` | state × indicator × year × value, with the row's `data_status` provenance label and its dataset |
 | `projects` | Demo project records with Point geometry, status, type, capacity, beneficiaries |
 | `upload_staging` | Validated uploads awaiting admin confirmation (JSONB, expire after 1 hour) |
-| `audit_log` | Who did what: publish, revoke, restore |
+| `admin_users` | Accounts: email (unique, case-insensitive), name, role `admin`/`editor`, scrypt password hash, `session_version`, last sign-in, disabled flag |
+| `audit_log` | Who did what, by account email: publish, revoke, restore, account changes (never passwords) |
 
 Views `current_observations` and `current_projects` use `DISTINCT ON` to expose the **newest active dataset's value** for each key. This makes uploads non-destructive: publishing a correction supersedes older values, and revoking it restores them. Nothing is ever overwritten.
 
@@ -43,9 +44,15 @@ The sponsor workbook is loaded by `npm run db:seed` through this identical code 
 
 ## Admin security
 
-Single admin password (`ADMIN_PASSWORD`), constant-time comparison, HS256 JWT in an `httpOnly`, `SameSite=Strict`, `Secure` (production) cookie valid 8 hours, in-memory login throttling, same-origin check on every state-changing request, parameterised SQL throughout, CSV export neutralises spreadsheet formula injection, security headers set in `next.config.ts`.
+Per-user accounts with two roles: **editors** upload, publish, revoke and restore datasets; **admins** can also manage accounts. Every action in the audit log carries the account's email.
 
-For a real product this would become per-user accounts with SSO; for a prototype a single credential kept in Vercel environment variables is the honest minimum.
+- **Passwords**: scrypt from `node:crypto` (OWASP parameters N=2^17, r=8, p=1, parameters stored with each hash so they can be raised later), 12–200 characters, never logged. Unknown emails are checked against a dummy hash so a failed sign-in takes the same time either way.
+- **Sessions**: HS256 JWT in an `httpOnly`, `SameSite=Strict`, `Secure` (production) cookie valid 8 hours, carrying only the account id and its `session_version`. Each request re-reads the account, so disabling it, changing its role or resetting its password (all of which bump the version) ends its sessions immediately, not after 8 hours.
+- **Guards**: nobody changes their own role or access (that needs another admin), and the last active admin can't be demoted or disabled, both checked inside a transaction under a table lock.
+- **First admin**: while `admin_users` is empty, `/admin` offers a one-time setup form authorised by `ADMIN_PASSWORD`. Once an account exists that password is refused, so no shared credential remains.
+- Also: in-memory login throttling per IP and per email, same-origin check on every state-changing request, parameterised SQL throughout, CSV export neutralises spreadsheet formula injection, security headers set in `next.config.ts`.
+
+Not included (deliberately, for a prototype): SSO, multi-factor sign-in, self-service password reset by email (an admin resets it instead).
 
 ## Visual design
 

@@ -10,6 +10,7 @@ const LINKS = [
   { href: "/projects", label: "Projects" },
   { href: "/about", label: "Data & methods" },
   { href: "/api-docs", label: "API" },
+  { href: "/admin", label: "Admin" },
 ];
 
 /**

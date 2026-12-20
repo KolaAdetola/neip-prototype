@@ -8,9 +8,24 @@ A seven-day working prototype of a national energy-access dashboard: an interact
 |---|---|
 | Frontend | Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Recharts · Leaflet (react-leaflet) |
 | Backend | Next.js route handlers (Node.js) — one language, one deployable |
-| Database | PostgreSQL 16 + PostGIS 3.4 (Neon in production) |
+| Database | PostgreSQL + PostGIS (Neon in production: Postgres 18, PostGIS 3.6) |
 | Tests | Vitest — 69 tests, including PostGIS and admin-account integration tests |
 | Hosting | Vercel + Neon |
+
+## Live demo
+
+**https://neip-prototype.vercel.app**
+
+A suggested five-minute tour:
+
+1. **Overview** (`/`) — switch the indicator above the map, hover or tap a state marker, then sort the table below.
+2. **A state profile** — click any state, for example [Lagos](https://neip-prototype.vercel.app/states/NG-24): each indicator with its rank among the states and the mean of all states, its nearest states by distance, and its demo projects.
+3. **Compare** (`/compare`) — pick two to five states and read the grouped bars and the side-by-side table.
+4. **Projects** (`/projects`) — click (or tap) anywhere on the map to list demo projects within the chosen radius of that point.
+5. **Admin** (`/admin`, in the main menu) — sign in with the reviewer account sent with the submission. Try uploading `public/templates/neip-sample-dataset.xlsx` (also downloadable from the upload page): it validates, then shows that the file is already loaded and refuses to publish it twice. **Users** shows per-user accounts and roles.
+6. **API** (`/api-docs`) — the public JSON API, with an OpenAPI spec.
+
+Reviewer sign-in details are sent privately with the submission; no credentials are stored in this repository. The database may take a few seconds to wake on the first request after a quiet period.
 
 ## What it does
 
@@ -21,7 +36,7 @@ A seven-day working prototype of a national energy-access dashboard: an interact
 | Charts comparing states | `/` ranking chart and scatter panel; `/compare` grouped bars for up to 5 states; `/states/NG-24` profile |
 | Database storing indicators | PostgreSQL + PostGIS, long-format schema ([docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)) |
 | Admin interface for uploading datasets | `/admin` — upload, validate, review, publish, revoke/restore; per-user accounts (admin / editor) at `/admin/users` |
-| Responsive public UI | Mobile-first layout, tested at 390 px and 1440 px |
+| Responsive public UI | Mobile-first layout, tested at 360, 390, 1024 and 1440 px |
 | Documentation and deployment | This file, [docs/](docs/), and [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) |
 
 Extras that show the spatial database doing real work: a "what's near this point?" tool (PostGIS `ST_Distance` / `ST_DWithin`), nearest-states lists, a CSV export, a documented public JSON API with an OpenAPI spec, and an audit log.

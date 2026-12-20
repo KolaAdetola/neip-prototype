@@ -46,7 +46,7 @@ export default async function AdminPage() {
         <h1 className="mt-1 text-3xl font-semibold sm:text-4xl">Datasets</h1>
       </div>
 
-      <section aria-labelledby="up-h" className="grid gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+      <section aria-labelledby="up-h" className="grid gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <div>
           <h2 id="up-h" className="mb-3 text-2xl font-semibold">Upload a dataset</h2>
           <UploadWizard />
